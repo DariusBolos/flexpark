@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../models/car.dart';
 import '../widgets/car_detail_modal.dart';
-
+import '../widgets/map_settings_drawer.dart';
 class CarRentalMapScreen extends StatefulWidget {
   const CarRentalMapScreen({super.key});
 
@@ -13,6 +13,8 @@ class CarRentalMapScreen extends StatefulWidget {
 
 class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
   final MapController _mapController = MapController();
+  MapSettings _mapSettings = MapSettings.defaults();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   static const LatLng _initialPosition = LatLng(44.4268, 26.1025);
 
@@ -71,6 +73,26 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     ),
   ];
 
+  List<Car> _getFilteredCars() {
+    return _availableCars.where((car) {
+      if (car.pricePerDay < _mapSettings.minPrice || car.pricePerDay > _mapSettings.maxPrice) {
+        return false;
+      }
+
+      if (car.fuelType.toLowerCase() == 'diesel' && !_mapSettings.showDieselCars) {
+        return false;
+      }
+      if (car.fuelType.toLowerCase() == 'petrol' && !_mapSettings.showPetrolCars) {
+        return false;
+      }
+      if (car.fuelType.toLowerCase() == 'electric' && !_mapSettings.showElectricCars) {
+        return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
   void _onMarkerTapped(Car car) {
     _showCarDetailModal(car);
   }
@@ -84,8 +106,36 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     );
   }
 
+  void _onSettingsChanged(MapSettings settings) {
+    setState(() {
+      _mapSettings = settings;
+    });
+  }
+
+  String _getTileLayerUrl() {
+    switch (_mapSettings.mapStyle) {
+      case MapStyleType.satellite:
+        return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      case MapStyleType.terrain:
+        return 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
+      case MapStyleType.standard:
+        return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    }
+  }
+
+  bool _hasActiveFilters() {
+    final defaults = MapSettings.defaults();
+    return _mapSettings.minPrice != defaults.minPrice ||
+        _mapSettings.maxPrice != defaults.maxPrice ||
+        _mapSettings.showDieselCars != defaults.showDieselCars ||
+        _mapSettings.showPetrolCars != defaults.showPetrolCars ||
+        _mapSettings.showElectricCars != defaults.showElectricCars ||
+        _mapSettings.mapStyle != defaults.mapStyle;
+  }
+
   List<Marker> _buildMarkers() {
-    return _availableCars.map((car) {
+    final filteredCars = _getFilteredCars();
+    return filteredCars.map((car) {
       return Marker(
         point: car.position,
         width: 40,
@@ -119,6 +169,11 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
+      endDrawer: MapSettingsDrawer(
+        currentSettings: _mapSettings,
+        onSettingsChanged: _onSettingsChanged,
+      ),
       body: Stack(
         children: [
           FlutterMap(
@@ -128,13 +183,42 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
               initialZoom: 14.0,
               minZoom: 3.0,
               maxZoom: 18.0,
+              interactionOptions: InteractionOptions(
+                flags: _mapSettings.rotateGesturesEnabled
+                    ? InteractiveFlag.all
+                    : InteractiveFlag.all & ~InteractiveFlag.rotate,
+              ),
             ),
             children: [
               TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate: _getTileLayerUrl(),
                 userAgentPackageName: 'com.example.flexpark',
                 maxZoom: 19,
               ),
+              if (_mapSettings.showMyLocation)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: _initialPosition,
+                      width: 50,
+                      height: 50,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.blue.withValues(alpha: 0.3),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.blue, width: 3),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.my_location,
+                            color: Colors.blue,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               MarkerLayer(
                 markers: _buildMarkers(),
               ),
@@ -169,21 +253,77 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                       ),
                     ),
 
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                    Stack(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Icons.tune, color: Colors.black),
-                        onPressed: () {},
+                          child: IconButton(
+                            icon: const Icon(Icons.tune, color: Colors.black),
+                            onPressed: () {
+                              _scaffoldKey.currentState?.openEndDrawer();
+                            },
+                          ),
+                        ),
+                        if (_hasActiveFilters())
+                          Positioned(
+                            right: 8,
+                            top: 8,
+                            child: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 20,
+            left: 20,
+            right: 20,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.directions_car, color: Colors.blue, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${_getFilteredCars().length} of ${_availableCars.length} cars shown',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
                       ),
                     ),
                   ],

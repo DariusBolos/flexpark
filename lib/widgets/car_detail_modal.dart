@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/car.dart';
+import '../screens/booking_confirmation_screen.dart';
 
 class CarDetailModal extends StatelessWidget {
   final Car car;
@@ -19,7 +20,6 @@ class CarDetailModal extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Handle bar
           Container(
             margin: const EdgeInsets.only(top: 12),
             width: 40,
@@ -224,11 +224,11 @@ class CarDetailModal extends StatelessWidget {
                     ),
                     ElevatedButton(
                       onPressed: () {
-                        // Book now functionality
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Booking ${car.name}...'),
-                            duration: const Duration(seconds: 2),
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BookingConfirmationScreen(car: car),
                           ),
                         );
                       },
