@@ -17,17 +17,17 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
     final bookings = _bookingService.bookings;
 
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: const Color(0xFF121212),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFF1E1E1E),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'My Bookings',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: bookings.isEmpty
@@ -75,11 +75,11 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -255,7 +255,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: Color(0xFF1E1E1E),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(24),
@@ -280,6 +280,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
             ),
             const SizedBox(height: 24),
@@ -299,7 +300,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
+                  backgroundColor: const Color(0xFF5B9BD5),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -327,7 +328,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
             label,
             style: TextStyle(
               fontSize: isTotal ? 18 : 14,
-              color: isTotal ? Colors.black : Colors.grey[600],
+              color: isTotal ? Colors.white : Colors.grey[400],
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
             ),
           ),
@@ -336,7 +337,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
             style: TextStyle(
               fontSize: isTotal ? 20 : 16,
               fontWeight: FontWeight.bold,
-              color: isTotal ? Colors.blue : Colors.black,
+              color: isTotal ? const Color(0xFF5B9BD5) : Colors.white,
             ),
           ),
         ],

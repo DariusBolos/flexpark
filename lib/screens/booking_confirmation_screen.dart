@@ -75,17 +75,17 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFF121212),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFF1E1E1E),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Confirm Booking',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: SingleChildScrollView(
@@ -98,7 +98,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               margin: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                color: Colors.grey[200],
+                color: const Color(0xFF1E1E1E),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
@@ -131,6 +131,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -154,6 +155,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -166,29 +168,31 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey[300]!),
+                              border: Border.all(color: const Color(0xFF2E2E2E)),
                               borderRadius: BorderRadius.circular(12),
+                              color: const Color(0xFF1E1E1E),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Start Date',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey,
+                                    color: Colors.grey[400],
                                   ),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    const Icon(Icons.calendar_today, size: 16),
+                                    const Icon(Icons.calendar_today, size: 16, color: Colors.white70),
                                     const SizedBox(width: 8),
                                     Text(
                                       '${_startDate.day}/${_startDate.month}/${_startDate.year}',
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
+                                        color: Colors.white,
                                       ),
                                     ),
                                   ],
@@ -205,29 +209,31 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey[300]!),
+                              border: Border.all(color: const Color(0xFF2E2E2E)),
                               borderRadius: BorderRadius.circular(12),
+                              color: const Color(0xFF1E1E1E),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'End Date',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey,
+                                    color: Colors.grey[400],
                                   ),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    const Icon(Icons.calendar_today, size: 16),
+                                    const Icon(Icons.calendar_today, size: 16, color: Colors.white70),
                                     const SizedBox(width: 8),
                                     Text(
                                       '${_endDate.day}/${_endDate.month}/${_endDate.year}',
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
+                                        color: Colors.white,
                                       ),
                                     ),
                                   ],
@@ -245,7 +251,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.grey[100],
+                      color: const Color(0xFF1E1E1E),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -315,6 +321,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -350,10 +357,10 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xFF1E1E1E),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: Colors.black.withValues(alpha: 0.3),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),
@@ -363,7 +370,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           child: ElevatedButton(
             onPressed: _confirmBooking,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.black,
+              backgroundColor: const Color(0xFF5B9BD5),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 18),
               shape: RoundedRectangleBorder(
@@ -386,13 +393,14 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   Widget _buildDetailItem(IconData icon, String title, String value) {
     return Column(
       children: [
-        Icon(icon, size: 32, color: Colors.black),
+        Icon(icon, size: 32, color: Colors.white),
         const SizedBox(height: 8),
         Text(
           title,
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
+            color: Colors.white,
           ),
         ),
         const SizedBox(height: 4),

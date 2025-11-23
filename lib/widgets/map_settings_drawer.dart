@@ -27,27 +27,28 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
   Widget build(BuildContext context) {
     return Drawer(
       child: Container(
-        color: Colors.white,
+        color: const Color(0xFF121212),
         child: SafeArea(
           child: Column(
             children: [
               Container(
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1E1E1E),
                   border: Border(
-                    bottom: BorderSide(color: Colors.grey[300]!),
+                    bottom: BorderSide(color: Color(0xFF2E2E2E)),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.settings, size: 28),
+                    const Icon(Icons.settings, size: 28, color: Colors.white),
                     const SizedBox(width: 12),
                     const Text(
                       'Map Settings',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
                     ),
                     const Spacer(),
@@ -68,7 +69,7 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -118,7 +119,7 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -167,7 +168,6 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       'Search Radius',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
                     ),
@@ -212,7 +212,6 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       'Filters',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
                     ),
@@ -259,7 +258,6 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       'Price Range',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
                         color: Colors.black87,
                       ),
                     ),
@@ -303,10 +301,10 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFF1E1E1E),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, -5),
                     ),
@@ -324,8 +322,8 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                           widget.onSettingsChanged(_settings);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.grey[200],
-                          foregroundColor: Colors.black,
+                          backgroundColor: const Color(0xFF2E2E2E),
+                          foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

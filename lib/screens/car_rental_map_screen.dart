@@ -16,7 +16,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
   MapSettings _mapSettings = MapSettings.defaults();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  static const LatLng _initialPosition = LatLng(44.4268, 26.1025);
+  static const LatLng _initialPosition = LatLng(46.7712, 23.6236);
 
   final List<Car> _availableCars = [
     Car(
@@ -25,8 +25,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       imageUrl: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=400',
       pricePerDay: 45.00,
       currency: 'RON',
-      position: const LatLng(44.4308, 26.1025),
-      distance: 5.80,
+      position: const LatLng(46.7702, 23.5886),
+      distance: 2.80,
       fuelType: 'Diesel',
       fuelCapacity: '50L',
       acceleration: '0-100km/s: 8s',
@@ -38,8 +38,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       imageUrl: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400',
       pricePerDay: 65.00,
       currency: 'RON',
-      position: const LatLng(44.4228, 26.1025),
-      distance: 3.20,
+      position: const LatLng(46.7770, 23.6010),
+      distance: 1.50,
       fuelType: 'Petrol',
       fuelCapacity: '60L',
       acceleration: '0-100km/s: 6s',
@@ -51,8 +51,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       imageUrl: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400',
       pricePerDay: 55.00,
       currency: 'RON',
-      position: const LatLng(44.4288, 26.0985),
-      distance: 4.50,
+      position: const LatLng(46.7650, 23.6100),
+      distance: 3.20,
       fuelType: 'Diesel',
       fuelCapacity: '55L',
       acceleration: '0-100km/s: 7s',
@@ -64,8 +64,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       imageUrl: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400',
       pricePerDay: 70.00,
       currency: 'RON',
-      position: const LatLng(44.4248, 26.1065),
-      distance: 2.10,
+      position: const LatLng(46.7780, 23.6400),
+      distance: 1.80,
       fuelType: 'Diesel',
       fuelCapacity: '70L',
       acceleration: '0-100km/s: 5.5s',
@@ -119,7 +119,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       case MapStyleType.terrain:
         return 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
       case MapStyleType.standard:
-        return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+        return 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
     }
   }
 
@@ -138,18 +138,30 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     return filteredCars.map((car) {
       return Marker(
         point: car.position,
-        width: 40,
-        height: 40,
+        width: 42,
+        height: 42,
         child: GestureDetector(
           onTap: () => _onMarkerTapped(car),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.blue,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF5B9BD5),
+                  Color(0xFF4472C4),
+                ],
+              ),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 3),
+              border: Border.all(color: Colors.white, width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
+                  color: const Color(0xFF5B9BD5).withValues(alpha: 0.4),
+                  blurRadius: 8,
+                  spreadRadius: 1,
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -194,7 +206,15 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                 urlTemplate: _getTileLayerUrl(),
                 userAgentPackageName: 'com.example.flexpark',
                 maxZoom: 19,
+                subdomains: const ['a', 'b', 'c', 'd'],
               ),
+              if (_mapSettings.mapStyle == MapStyleType.standard)
+                TileLayer(
+                  urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
+                  userAgentPackageName: 'com.example.flexpark',
+                  maxZoom: 19,
+                  subdomains: const ['a', 'b', 'c', 'd'],
+                ),
               if (_mapSettings.showMyLocation)
                 MarkerLayer(
                   markers: [
@@ -204,15 +224,25 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                       height: 50,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.blue.withValues(alpha: 0.3),
+                          color: const Color(0xFF5B9BD5).withValues(alpha: 0.25),
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.blue, width: 3),
+                          border: Border.all(
+                            color: const Color(0xFF5B9BD5),
+                            width: 3,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF5B9BD5).withValues(alpha: 0.3),
+                              blurRadius: 12,
+                              spreadRadius: 2,
+                            ),
+                          ],
                         ),
                         child: const Center(
                           child: Icon(
                             Icons.my_location,
-                            color: Colors.blue,
-                            size: 20,
+                            color: Color(0xFF5B9BD5),
+                            size: 22,
                           ),
                         ),
                       ),

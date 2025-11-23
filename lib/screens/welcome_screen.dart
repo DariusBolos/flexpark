@@ -7,7 +7,7 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF2C3240),
+      backgroundColor: const Color(0xFF121212),
       body: SafeArea(
         child: Column(
           children: [
