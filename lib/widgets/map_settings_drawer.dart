@@ -75,19 +75,6 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                     const SizedBox(height: 16),
 
                     SwitchListTile(
-                      value: _settings.showTraffic,
-                      onChanged: (value) {
-                        setState(() {
-                          _settings.showTraffic = value;
-                        });
-                        widget.onSettingsChanged(_settings);
-                      },
-                      title: const Text('Show Traffic'),
-                      subtitle: const Text('Display traffic conditions on map'),
-                      secondary: const Icon(Icons.traffic),
-                    ),
-
-                    SwitchListTile(
                       value: _settings.showMyLocation,
                       onChanged: (value) {
                         setState(() {
@@ -383,7 +370,6 @@ enum MapStyleType {
 }
 
 class MapSettings {
-  bool showTraffic;
   bool showMyLocation;
   bool rotateGesturesEnabled;
   MapStyleType mapStyle;
@@ -396,7 +382,6 @@ class MapSettings {
   double maxPrice;
 
   MapSettings({
-    this.showTraffic = false,
     this.showMyLocation = true,
     this.rotateGesturesEnabled = true,
     this.mapStyle = MapStyleType.standard,
@@ -415,7 +400,6 @@ class MapSettings {
 
   MapSettings copy() {
     return MapSettings(
-      showTraffic: showTraffic,
       showMyLocation: showMyLocation,
       rotateGesturesEnabled: rotateGesturesEnabled,
       mapStyle: mapStyle,

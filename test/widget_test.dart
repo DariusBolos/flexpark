@@ -11,20 +11,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flexpark/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('welcome screen navigates into map', (tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text("Let's Go"), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text("Let's Go"));
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byIcon(Icons.account_circle), findsOneWidget);
+  });
+
+  testWidgets('user menu shows options and navigates to bookings', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text("Let's Go"));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.account_circle));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quick actions'), findsOneWidget);
+    expect(find.text('My Bookings'), findsOneWidget);
+
+    await tester.tap(find.text('My Bookings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Bookings'), findsWidgets);
   });
 }

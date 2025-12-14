@@ -6,6 +6,9 @@ import '../widgets/car_detail_modal.dart';
 import '../widgets/map_settings_drawer.dart';
 import '../widgets/listing_form_sheet.dart';
 import 'nearby_listings_screen.dart';
+import '../widgets/user_menu.dart';
+import 'bookings_list_screen.dart';
+import 'welcome_screen.dart';
 
 class CarRentalMapScreen extends StatefulWidget {
   const CarRentalMapScreen({super.key});
@@ -233,6 +236,121 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     Navigator.of(context).maybePop();
   }
 
+  void _showProfileSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF1E1E1E),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[700],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: Colors.white12,
+                    child: Icon(Icons.person_outline, color: Colors.white, size: 28),
+                  ),
+                  title: Text(
+                    'Alex Driver',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text('Premium member'),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text('Email', style: TextStyle(color: Colors.white70)),
+                      SizedBox(height: 4),
+                      Text('alex.driver@example.com', style: TextStyle(fontWeight: FontWeight.w600)),
+                      SizedBox(height: 12),
+                      Text('Member since', style: TextStyle(color: Colors.white70)),
+                      SizedBox(height: 4),
+                      Text('March 2024', style: TextStyle(fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white24),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: const Text('Close'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openUserMenu() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => UserMenu(
+        onViewProfile: () {
+          Navigator.of(sheetContext).pop();
+          _showProfileSheet();
+        },
+        onViewBookings: () {
+          Navigator.of(sheetContext).pop();
+          if (!mounted) return;
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const BookingsListScreen()),
+          );
+        },
+        onOpenSettings: () {
+          Navigator.of(sheetContext).pop();
+          _scaffoldKey.currentState?.openEndDrawer();
+        },
+        onLogout: () {
+          Navigator.of(sheetContext).pop();
+          if (!mounted) return;
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+            (route) => false,
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -352,11 +470,19 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                               ),
                             ],
                           ),
-                          child: IconButton(
-                            icon: const Icon(Icons.tune, color: Colors.black),
-                            onPressed: () {
-                              _scaffoldKey.currentState?.openEndDrawer();
-                            },
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.account_circle, color: Colors.black),
+                                onPressed: _openUserMenu,
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.tune, color: Colors.black),
+                                onPressed: () {
+                                  _scaffoldKey.currentState?.openEndDrawer();
+                                },
+                              ),
+                            ],
                           ),
                         ),
                         if (_hasActiveFilters())
