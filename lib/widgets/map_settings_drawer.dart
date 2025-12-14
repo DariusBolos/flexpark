@@ -168,7 +168,8 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       'Search Radius',
                       style: TextStyle(
                         fontSize: 18,
-                        color: Colors.black87,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -212,7 +213,8 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       'Filters',
                       style: TextStyle(
                         fontSize: 18,
-                        color: Colors.black87,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -258,7 +260,8 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                       'Price Range',
                       style: TextStyle(
                         fontSize: 18,
-                        color: Colors.black87,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -293,6 +296,30 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                           ),
                         ],
                       ),
+                    ),
+
+                    const SizedBox(height: 24),
+                    const Text(
+                      'My Listings',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    SwitchListTile(
+                      value: _settings.showMyListingsOnly,
+                      onChanged: (value) {
+                        setState(() {
+                          _settings.showMyListingsOnly = value;
+                        });
+                        widget.onSettingsChanged(_settings);
+                      },
+                      title: const Text('Show My Listings Only'),
+                      subtitle: const Text('Display only my saved listings'),
+                      secondary: const Icon(Icons.list),
                     ),
                   ],
                 ),
@@ -364,6 +391,7 @@ class MapSettings {
   bool showDieselCars;
   bool showPetrolCars;
   bool showElectricCars;
+  bool showMyListingsOnly;
   double minPrice;
   double maxPrice;
 
@@ -376,6 +404,7 @@ class MapSettings {
     this.showDieselCars = true,
     this.showPetrolCars = true,
     this.showElectricCars = true,
+    this.showMyListingsOnly = false,
     this.minPrice = 0,
     this.maxPrice = 200,
   });
@@ -394,9 +423,9 @@ class MapSettings {
       showDieselCars: showDieselCars,
       showPetrolCars: showPetrolCars,
       showElectricCars: showElectricCars,
+      showMyListingsOnly: showMyListingsOnly,
       minPrice: minPrice,
       maxPrice: maxPrice,
     );
   }
 }
-

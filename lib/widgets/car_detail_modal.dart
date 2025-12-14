@@ -4,8 +4,9 @@ import '../screens/booking_confirmation_screen.dart';
 
 class CarDetailModal extends StatelessWidget {
   final Car car;
+  final VoidCallback? onDelete;
 
-  const CarDetailModal({super.key, required this.car});
+  const CarDetailModal({super.key, required this.car, this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +84,24 @@ class CarDetailModal extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (car.isUserOwned)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2ECC71).withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: const [
+                            Icon(Icons.shield, color: Color(0xFF2ECC71), size: 16),
+                            SizedBox(width: 6),
+                            Text(
+                              'My Listing',
+                              style: TextStyle(color: Color(0xFF2ECC71), fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
 
@@ -191,7 +210,36 @@ class CarDetailModal extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
-                // Price and Book button
+                // Parking details
+                if (car.listingType == ListingType.parking && car.parkingSpotDetails != null)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Parking Details',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildDetailRow('Dimensions', car.parkingSpotDetails!.dimensions),
+                      _buildDetailRow('Underground', car.parkingSpotDetails!.isUnderground ? 'Yes' : 'No'),
+                      _buildDetailRow(
+                        'Weather Protection',
+                        car.parkingSpotDetails!.hasWeatherProtection ? 'Covered' : 'Open',
+                      ),
+                      _buildDetailRow('Fits', car.parkingSpotDetails!.vehicleFitNotes),
+                      if (car.notes != null && car.notes!.isNotEmpty)
+                        _buildDetailRow('Notes', car.notes!),
+                    ],
+                  ),
+
+                const SizedBox(height: 24),
+
+                // Price and Book/Delete button
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -222,35 +270,56 @@ class CarDetailModal extends StatelessWidget {
                         ),
                       ],
                     ),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => BookingConfirmationScreen(car: car),
+                    if (!car.isUserOwned)
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => BookingConfirmationScreen(car: car),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 40,
+                            vertical: 16,
                           ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 40,
-                          vertical: 16,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        child: const Text(
+                          'Book Now',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    else if (onDelete != null)
+                      ElevatedButton.icon(
+                        onPressed: onDelete,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        icon: const Icon(Icons.delete_outline),
+                        label: const Text(
+                          'Delete Listing',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                      child: const Text(
-                        'Book Now',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ],
@@ -299,5 +368,31 @@ class CarDetailModal extends StatelessWidget {
       ),
     );
   }
-}
 
+  Widget _buildDetailRow(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        children: [
+          Text(
+            '$title: ',
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -4,6 +4,9 @@ import 'package:latlong2/latlong.dart';
 import '../models/car.dart';
 import '../widgets/car_detail_modal.dart';
 import '../widgets/map_settings_drawer.dart';
+import '../widgets/listing_form_sheet.dart';
+import 'nearby_listings_screen.dart';
+
 class CarRentalMapScreen extends StatefulWidget {
   const CarRentalMapScreen({super.key});
 
@@ -73,8 +76,19 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     ),
   ];
 
+  final List<Car> _userListings = [];
+
+  List<Car> _getAllListings() => [..._availableCars, ..._userListings];
+
   List<Car> _getFilteredCars() {
-    return _availableCars.where((car) {
+    final allCars = _getAllListings();
+    if (_mapSettings.showMyListingsOnly) {
+      return allCars.where((car) => car.isUserOwned).toList();
+    }
+    return allCars.where((car) {
+      if (car.isUserOwned) {
+        return true;
+      }
       if (car.pricePerDay < _mapSettings.minPrice || car.pricePerDay > _mapSettings.maxPrice) {
         return false;
       }
@@ -102,7 +116,10 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => CarDetailModal(car: car),
+      builder: (context) => CarDetailModal(
+        car: car,
+        onDelete: car.isUserOwned ? () => _deleteUserListing(car.id) : null,
+      ),
     );
   }
 
@@ -136,6 +153,10 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
   List<Marker> _buildMarkers() {
     final filteredCars = _getFilteredCars();
     return filteredCars.map((car) {
+      final gradientColors = car.isUserOwned
+          ? const [Color(0xFF2ECC71), Color(0xFF27AE60)]
+          : const [Color(0xFF5B9BD5), Color(0xFF4472C4)];
+      final iconData = car.listingType == ListingType.parking ? Icons.local_parking : Icons.directions_car;
       return Marker(
         point: car.position,
         width: 42,
@@ -144,19 +165,16 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
           onTap: () => _onMarkerTapped(car),
           child: Container(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF5B9BD5),
-                  Color(0xFF4472C4),
-                ],
+                colors: gradientColors,
               ),
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF5B9BD5).withValues(alpha: 0.4),
+                  color: gradientColors.first.withValues(alpha: 0.4),
                   blurRadius: 8,
                   spreadRadius: 1,
                 ),
@@ -167,8 +185,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.directions_car,
+            child: Icon(
+              iconData,
               color: Colors.white,
               size: 20,
             ),
@@ -176,6 +194,43 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
         ),
       );
     }).toList();
+  }
+
+  Future<void> _openListingForm() async {
+    final center = _mapController.camera.center;
+    final Car? listing = await showModalBottomSheet<Car>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ListingFormSheet(initialPosition: center),
+    );
+    if (listing != null) {
+      setState(() {
+        _userListings.add(listing);
+      });
+      _mapController.move(listing.position, _mapController.camera.zoom);
+    }
+  }
+
+  void _openNearbyListings() {
+    final listings = _getAllListings();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => NearbyListingsScreen(
+          listings: listings,
+          userLocation: _mapController.camera.center,
+          radiusKm: _mapSettings.searchRadius,
+        ),
+      ),
+    );
+  }
+
+  void _deleteUserListing(String id) {
+    setState(() {
+      _userListings.removeWhere((car) => car.id == id);
+    });
+    Navigator.of(context).maybePop();
   }
 
   @override
@@ -279,7 +334,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                       ),
                       child: IconButton(
                         icon: const Icon(Icons.arrow_back, color: Colors.black),
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: _openNearbyListings,
                       ),
                     ),
 
@@ -329,36 +384,25 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
             bottom: 20,
             left: 20,
             right: 20,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: _openListingForm,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    elevation: 6,
+                  ),
+                  icon: const Icon(Icons.add_circle_outline),
+                  label: const Text(
+                    'List for Rent',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.directions_car, color: Colors.blue, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${_getFilteredCars().length} of ${_availableCars.length} cars shown',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
           ),
         ],
@@ -366,4 +410,3 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     );
   }
 }
-
