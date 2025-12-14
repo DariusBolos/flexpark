@@ -1,0 +1,369 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import '../models/car.dart';
+import '../widgets/car_detail_modal.dart';
+import '../widgets/map_settings_drawer.dart';
+class CarRentalMapScreen extends StatefulWidget {
+  const CarRentalMapScreen({super.key});
+
+  @override
+  State<CarRentalMapScreen> createState() => _CarRentalMapScreenState();
+}
+
+class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
+  final MapController _mapController = MapController();
+  MapSettings _mapSettings = MapSettings.defaults();
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  static const LatLng _initialPosition = LatLng(46.7712, 23.6236);
+
+  final List<Car> _availableCars = [
+    Car(
+      id: '1',
+      name: 'Fortuner GR',
+      imageUrl: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=400',
+      pricePerDay: 45.00,
+      currency: 'RON',
+      position: const LatLng(46.7702, 23.5886),
+      distance: 2.80,
+      fuelType: 'Diesel',
+      fuelCapacity: '50L',
+      acceleration: '0-100km/s: 8s',
+      coolSystem: 'Cool Climate',
+    ),
+    Car(
+      id: '2',
+      name: 'BMW X5',
+      imageUrl: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400',
+      pricePerDay: 65.00,
+      currency: 'RON',
+      position: const LatLng(46.7770, 23.6010),
+      distance: 1.50,
+      fuelType: 'Petrol',
+      fuelCapacity: '60L',
+      acceleration: '0-100km/s: 6s',
+      coolSystem: 'Cool Climate',
+    ),
+    Car(
+      id: '3',
+      name: 'Mercedes GLC',
+      imageUrl: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400',
+      pricePerDay: 55.00,
+      currency: 'RON',
+      position: const LatLng(46.7650, 23.6100),
+      distance: 3.20,
+      fuelType: 'Diesel',
+      fuelCapacity: '55L',
+      acceleration: '0-100km/s: 7s',
+      coolSystem: 'Cool Climate',
+    ),
+    Car(
+      id: '4',
+      name: 'Audi Q7',
+      imageUrl: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400',
+      pricePerDay: 70.00,
+      currency: 'RON',
+      position: const LatLng(46.7780, 23.6400),
+      distance: 1.80,
+      fuelType: 'Diesel',
+      fuelCapacity: '70L',
+      acceleration: '0-100km/s: 5.5s',
+      coolSystem: 'Cool Climate',
+    ),
+  ];
+
+  List<Car> _getFilteredCars() {
+    return _availableCars.where((car) {
+      if (car.pricePerDay < _mapSettings.minPrice || car.pricePerDay > _mapSettings.maxPrice) {
+        return false;
+      }
+
+      if (car.fuelType.toLowerCase() == 'diesel' && !_mapSettings.showDieselCars) {
+        return false;
+      }
+      if (car.fuelType.toLowerCase() == 'petrol' && !_mapSettings.showPetrolCars) {
+        return false;
+      }
+      if (car.fuelType.toLowerCase() == 'electric' && !_mapSettings.showElectricCars) {
+        return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
+  void _onMarkerTapped(Car car) {
+    _showCarDetailModal(car);
+  }
+
+  void _showCarDetailModal(Car car) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => CarDetailModal(car: car),
+    );
+  }
+
+  void _onSettingsChanged(MapSettings settings) {
+    setState(() {
+      _mapSettings = settings;
+    });
+  }
+
+  String _getTileLayerUrl() {
+    switch (_mapSettings.mapStyle) {
+      case MapStyleType.satellite:
+        return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      case MapStyleType.terrain:
+        return 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
+      case MapStyleType.standard:
+        return 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png';
+    }
+  }
+
+  bool _hasActiveFilters() {
+    final defaults = MapSettings.defaults();
+    return _mapSettings.minPrice != defaults.minPrice ||
+        _mapSettings.maxPrice != defaults.maxPrice ||
+        _mapSettings.showDieselCars != defaults.showDieselCars ||
+        _mapSettings.showPetrolCars != defaults.showPetrolCars ||
+        _mapSettings.showElectricCars != defaults.showElectricCars ||
+        _mapSettings.mapStyle != defaults.mapStyle;
+  }
+
+  List<Marker> _buildMarkers() {
+    final filteredCars = _getFilteredCars();
+    return filteredCars.map((car) {
+      return Marker(
+        point: car.position,
+        width: 42,
+        height: 42,
+        child: GestureDetector(
+          onTap: () => _onMarkerTapped(car),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF5B9BD5),
+                  Color(0xFF4472C4),
+                ],
+              ),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2.5),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF5B9BD5).withValues(alpha: 0.4),
+                  blurRadius: 8,
+                  spreadRadius: 1,
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.directions_car,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+        ),
+      );
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      endDrawer: MapSettingsDrawer(
+        currentSettings: _mapSettings,
+        onSettingsChanged: _onSettingsChanged,
+      ),
+      body: Stack(
+        children: [
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _initialPosition,
+              initialZoom: 14.0,
+              minZoom: 3.0,
+              maxZoom: 18.0,
+              interactionOptions: InteractionOptions(
+                flags: _mapSettings.rotateGesturesEnabled
+                    ? InteractiveFlag.all
+                    : InteractiveFlag.all & ~InteractiveFlag.rotate,
+              ),
+            ),
+            children: [
+              TileLayer(
+                urlTemplate: _getTileLayerUrl(),
+                userAgentPackageName: 'com.example.flexpark',
+                maxZoom: 19,
+                subdomains: const ['a', 'b', 'c', 'd'],
+              ),
+              if (_mapSettings.mapStyle == MapStyleType.standard)
+                TileLayer(
+                  urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
+                  userAgentPackageName: 'com.example.flexpark',
+                  maxZoom: 19,
+                  subdomains: const ['a', 'b', 'c', 'd'],
+                ),
+              if (_mapSettings.showMyLocation)
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: _initialPosition,
+                      width: 50,
+                      height: 50,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF5B9BD5).withValues(alpha: 0.25),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFF5B9BD5),
+                            width: 3,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF5B9BD5).withValues(alpha: 0.3),
+                              blurRadius: 12,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.my_location,
+                            color: Color(0xFF5B9BD5),
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              MarkerLayer(
+                markers: _buildMarkers(),
+              ),
+            ],
+          ),
+
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.black),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+
+                    Stack(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: IconButton(
+                            icon: const Icon(Icons.tune, color: Colors.black),
+                            onPressed: () {
+                              _scaffoldKey.currentState?.openEndDrawer();
+                            },
+                          ),
+                        ),
+                        if (_hasActiveFilters())
+                          Positioned(
+                            right: 8,
+                            top: 8,
+                            child: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 20,
+            left: 20,
+            right: 20,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.directions_car, color: Colors.blue, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${_getFilteredCars().length} of ${_availableCars.length} cars shown',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
