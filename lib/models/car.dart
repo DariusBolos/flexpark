@@ -32,6 +32,7 @@ class Car {
   final bool isUserOwned;
   final ParkingSpotDetails? parkingSpotDetails;
   final String? notes;
+  final String? returnAddress;
 
   Car({
     required this.id,
@@ -49,5 +50,6 @@ class Car {
     this.isUserOwned = false,
     this.parkingSpotDetails,
     this.notes,
+    this.returnAddress,
   });
 }

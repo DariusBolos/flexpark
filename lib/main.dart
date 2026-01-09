@@ -55,13 +55,10 @@ class _AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
-    final user = auth.currentUser;
     if (!auth.isLoggedIn) {
       return const LoginScreen();
     }
-    if (user != null && !auth.hasAcceptedTerms(user.email)) {
-      return const TermsScreen();
-    }
-    return const WelcomeScreen();
+    // Always show terms as a reminder on launch
+    return const TermsScreen();
   }
 }

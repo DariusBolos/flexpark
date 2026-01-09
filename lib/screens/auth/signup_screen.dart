@@ -37,7 +37,7 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() => _submitting = false);
     if (!mounted) return;
     if (success) {
-      Navigator.of(context).pushNamedAndRemoveUntil('/map', (route) => false);
+      Navigator.of(context).pushNamedAndRemoveUntil('/terms', (route) => false);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Account already exists. Try logging in.')),

@@ -35,7 +35,12 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _submitting = false);
     if (!mounted) return;
     if (success) {
-      Navigator.of(context).pushReplacementNamed('/map');
+      final authUserEmail = _emailController.text.trim();
+      if (auth.hasAcceptedTerms(authUserEmail)) {
+        Navigator.of(context).pushReplacementNamed('/map');
+      } else {
+        Navigator.of(context).pushReplacementNamed('/terms');
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Invalid credentials. Check email/password or sign up.')),

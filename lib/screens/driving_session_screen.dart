@@ -53,12 +53,56 @@ class _DrivingSessionScreenState extends State<DrivingSessionScreen> {
   }
 
   Future<void> _finishRide() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ReviewScreen(bookingId: widget.bookingId),
-      ),
-    );
+    final booking = _bookingService.getBooking(widget.bookingId);
+    if (booking != null) {
+      _bookingService.updateStatus(widget.bookingId, 'pending-owner');
+    }
+    if (!mounted) return;
+    String? returnAddress;
+    if (booking != null && booking.car.listingType == ListingType.car) {
+      returnAddress = booking.car.returnAddress;
+    }
+    final proceed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Review pending'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Your driving session has ended. The owner will confirm the vehicle/parking condition. You can leave your review while you wait.',
+                ),
+                if (returnAddress != null && returnAddress.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text('Return to:', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(returnAddress),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Later'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Review now'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!mounted) return;
+    if (proceed) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReviewScreen(bookingId: widget.bookingId),
+        ),
+      );
+    }
     if (!mounted) return;
     Navigator.pop(context);
   }

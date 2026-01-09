@@ -39,6 +39,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       fuelCapacity: '50L',
       acceleration: '0-100km/s: 8s',
       coolSystem: 'Cool Climate',
+      returnAddress: 'Piata Unirii 12, Cluj-Napoca',
     ),
     Car(
       id: '2',
@@ -52,6 +53,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       fuelCapacity: '60L',
       acceleration: '0-100km/s: 6s',
       coolSystem: 'Cool Climate',
+      returnAddress: 'Strada Memorandumului 5, Cluj-Napoca',
     ),
     Car(
       id: '3',
@@ -65,6 +67,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       fuelCapacity: '55L',
       acceleration: '0-100km/s: 7s',
       coolSystem: 'Cool Climate',
+      returnAddress: 'Calea Dorobantilor 102, Cluj-Napoca',
     ),
     Car(
       id: '4',
@@ -78,6 +81,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       fuelCapacity: '70L',
       acceleration: '0-100km/s: 5.5s',
       coolSystem: 'Cool Climate',
+      returnAddress: 'Strada Alexandru Vaida Voevod 53, Cluj-Napoca',
     ),
   ];
 

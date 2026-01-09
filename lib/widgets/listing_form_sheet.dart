@@ -32,6 +32,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
       TextEditingController(text: _defaultAcceleration);
   final TextEditingController _coolSystemController =
       TextEditingController(text: _defaultCoolSystem);
+  final TextEditingController _returnAddressController = TextEditingController();
 
   bool _isParkingSpot = false;
   bool _isUnderground = false;
@@ -57,6 +58,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
     _fuelCapacityController.dispose();
     _accelerationController.dispose();
     _coolSystemController.dispose();
+    _returnAddressController.dispose();
     super.dispose();
   }
 
@@ -104,6 +106,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
             )
           : null,
       notes: _notesController.text,
+      returnAddress: _isParkingSpot ? null : _returnAddressController.text.trim().isEmpty ? null : _returnAddressController.text.trim(),
     );
 
     Navigator.of(context).pop(listing);
@@ -257,7 +260,13 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
                       contentPadding: EdgeInsets.zero,
                     ),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
+                  if (!_isParkingSpot)
+                    _buildTextField(
+                      controller: _returnAddressController,
+                      label: 'Return address (e.g., "123 Main St, Cluj")',
+                    ),
+                  if (!_isParkingSpot) const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(

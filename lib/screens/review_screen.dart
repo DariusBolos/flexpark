@@ -25,6 +25,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   void _submit() {
+    final comment = _controller.text.trim();
+    if (comment.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please add a short review before submitting.')),
+      );
+      return;
+    }
     final booking = _bookingService.getBooking(widget.bookingId);
     if (booking != null) {
       _reviewService.addReview(
@@ -35,7 +42,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           itemName: booking.car.name,
           itemType: booking.car.listingType,
           rating: _rating,
-          comment: _controller.text,
+          comment: comment,
           createdAt: DateTime.now(),
         ),
       );
