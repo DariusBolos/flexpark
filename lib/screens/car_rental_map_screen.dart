@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
 import '../models/car.dart';
 import '../widgets/car_detail_modal.dart';
 import '../widgets/map_settings_drawer.dart';
@@ -9,6 +10,7 @@ import 'nearby_listings_screen.dart';
 import '../widgets/user_menu.dart';
 import 'bookings_list_screen.dart';
 import 'welcome_screen.dart';
+import '../services/auth_service.dart';
 
 class CarRentalMapScreen extends StatefulWidget {
   const CarRentalMapScreen({super.key});
@@ -237,6 +239,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
   }
 
   void _showProfileSheet() {
+    final auth = context.read<AuthService>();
+    final user = auth.currentUser;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -264,18 +268,18 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const ListTile(
+                ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
+                  leading: const CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.white12,
                     child: Icon(Icons.person_outline, color: Colors.white, size: 28),
                   ),
                   title: Text(
-                    'Alex Driver',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    user?.username ?? 'FlexPark User',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text('Premium member'),
+                  subtitle: Text(user?.email ?? ''),
                 ),
                 const SizedBox(height: 8),
                 Container(
@@ -286,14 +290,14 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Email', style: TextStyle(color: Colors.white70)),
-                      SizedBox(height: 4),
-                      Text('alex.driver@example.com', style: TextStyle(fontWeight: FontWeight.w600)),
-                      SizedBox(height: 12),
-                      Text('Member since', style: TextStyle(color: Colors.white70)),
-                      SizedBox(height: 4),
-                      Text('March 2024', style: TextStyle(fontWeight: FontWeight.w600)),
+                    children: [
+                      const Text('Email', style: TextStyle(color: Colors.white70)),
+                      const SizedBox(height: 4),
+                      Text(user?.email ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 12),
+                      const Text('Member since', style: TextStyle(color: Colors.white70)),
+                      const SizedBox(height: 4),
+                      const Text('March 2024', style: TextStyle(fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -320,6 +324,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
   }
 
   void _openUserMenu() {
+    final auth = context.read<AuthService>();
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -339,13 +344,11 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
           Navigator.of(sheetContext).pop();
           _scaffoldKey.currentState?.openEndDrawer();
         },
-        onLogout: () {
+        onLogout: () async {
           Navigator.of(sheetContext).pop();
+          await auth.logout();
           if (!mounted) return;
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const WelcomeScreen()),
-            (route) => false,
-          );
+          Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
         },
       ),
     );

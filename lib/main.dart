@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'services/auth_service.dart';
+import 'screens/auth/login_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/car_rental_map_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AuthService()..init(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -29,7 +38,24 @@ class MyApp extends StatelessWidget {
           elevation: 2,
         ),
       ),
-      home: const WelcomeScreen(),
+      routes: {
+        '/': (_) => const _AuthGate(),
+        '/login': (_) => const LoginScreen(),
+        '/map': (_) => const CarRentalMapScreen(),
+      },
     );
+  }
+}
+
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthService>();
+    if (!auth.isLoggedIn) {
+      return const LoginScreen();
+    }
+    return const WelcomeScreen();
   }
 }
