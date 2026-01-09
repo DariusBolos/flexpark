@@ -4,6 +4,7 @@ import 'services/auth_service.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/car_rental_map_screen.dart';
+import 'screens/terms_screen.dart';
 
 void main() {
   runApp(
@@ -41,6 +42,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/': (_) => const _AuthGate(),
         '/login': (_) => const LoginScreen(),
+        '/terms': (_) => const TermsScreen(),
         '/map': (_) => const CarRentalMapScreen(),
       },
     );
@@ -53,8 +55,12 @@ class _AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
+    final user = auth.currentUser;
     if (!auth.isLoggedIn) {
       return const LoginScreen();
+    }
+    if (user != null && !auth.hasAcceptedTerms(user.email)) {
+      return const TermsScreen();
     }
     return const WelcomeScreen();
   }

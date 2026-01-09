@@ -30,6 +30,7 @@ class AuthService extends ChangeNotifier {
 
   static const _usersKey = 'auth_users';
   static const _currentUserKey = 'auth_current_user';
+  static const _acceptedTermsKey = 'accepted_terms_emails';
 
   late SharedPreferences _prefs;
   bool _initialized = false;
@@ -37,15 +38,26 @@ class AuthService extends ChangeNotifier {
     AuthUser(email: 'demo@flexpark.app', username: 'DemoDriver', password: 'password123'),
   ];
   AuthUser? _currentUser;
+  final Set<String> _acceptedTermsEmails = {};
 
   AuthUser? get currentUser => _currentUser;
   List<AuthUser> get users => List.unmodifiable(_users);
   bool get isLoggedIn => _currentUser != null;
 
+  bool hasAcceptedTerms(String email) => _acceptedTermsEmails.contains(email.toLowerCase());
+
+  Future<void> acceptTerms() async {
+    if (_currentUser == null) return;
+    _acceptedTermsEmails.add(_currentUser!.email.toLowerCase());
+    await _persistAcceptedTerms();
+    notifyListeners();
+  }
+
   Future<void> init() async {
     if (_initialized) return;
     _prefs = await SharedPreferences.getInstance();
     _loadUsers();
+    _loadAcceptedTerms();
     _loadCurrentUser();
     _initialized = true;
   }
@@ -112,6 +124,15 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  void _loadAcceptedTerms() {
+    final saved = _prefs.getStringList(_acceptedTermsKey);
+    if (saved != null) {
+      _acceptedTermsEmails
+        ..clear()
+        ..addAll(saved.map((e) => e.toLowerCase()));
+    }
+  }
+
   Future<void> _persistUsers() async {
     final encoded = jsonEncode(_users.map((u) => u.toMap()).toList());
     await _prefs.setString(_usersKey, encoded);
@@ -120,5 +141,9 @@ class AuthService extends ChangeNotifier {
   Future<void> _persistCurrentUser() async {
     final encoded = jsonEncode(_currentUser?.toMap());
     await _prefs.setString(_currentUserKey, encoded);
+  }
+
+  Future<void> _persistAcceptedTerms() async {
+    await _prefs.setStringList(_acceptedTermsKey, _acceptedTermsEmails.toList());
   }
 }
