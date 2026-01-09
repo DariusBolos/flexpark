@@ -53,8 +53,6 @@ class _DrivingSessionScreenState extends State<DrivingSessionScreen> {
   }
 
   Future<void> _finishRide() async {
-    _bookingService.removeBooking(widget.bookingId);
-    if (!mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(

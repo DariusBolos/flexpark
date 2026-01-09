@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/car.dart';
 import '../screens/booking_confirmation_screen.dart';
+import '../services/review_service.dart';
 
 class CarDetailModal extends StatelessWidget {
   final Car car;
@@ -10,6 +11,9 @@ class CarDetailModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reviewService = ReviewService();
+    final reviews = reviewService.getReviewsForItem(car.id);
+    final avg = reviews.isEmpty ? 0 : reviews.map((r) => r.rating).reduce((a, b) => a + b) / reviews.length;
     return Container(
       decoration: const BoxDecoration(
         color: Color(0xFF1E1E1E),
@@ -144,33 +148,56 @@ class CarDetailModal extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
-                // Car image
-                Container(
-                  height: 150,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    color: Colors.white.withValues(alpha: 0.1),
+                // Reviews section
+                if (reviews.isNotEmpty) ...[
+                  Row(
+                    children: [
+                      const Icon(Icons.reviews, color: Colors.amber),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${avg.toStringAsFixed(1)} · ${reviews.length} review${reviews.length == 1 ? '' : 's'}',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.network(
-                      car.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: Colors.white.withValues(alpha: 0.1),
-                          child: const Center(
-                            child: Icon(
-                              Icons.directions_car,
-                              size: 60,
-                              color: Colors.white54,
+                  const SizedBox(height: 12),
+                  ...reviews.take(3).map((r) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: List.generate(
+                                5,
+                                (i) => Icon(
+                                  i < r.rating ? Icons.star : Icons.star_border,
+                                  color: Colors.amber,
+                                  size: 18,
+                                ),
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                            const SizedBox(height: 4),
+                            Text(
+                              r.comment.isEmpty ? 'No comment provided' : r.comment,
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${r.createdAt.year}-${r.createdAt.month.toString().padLeft(2, '0')}-${r.createdAt.day.toString().padLeft(2, '0')}',
+                              style: const TextStyle(color: Colors.white38, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      )),
+                ] else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text('Reviews', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      SizedBox(height: 8),
+                      Text('No reviews yet', style: TextStyle(color: Colors.white70)),
+                    ],
                   ),
-                ),
 
                 const SizedBox(height: 24),
 

@@ -25,8 +25,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   void _submit() {
-    _reviewService.submitReview(widget.bookingId, _rating, _controller.text);
-    _bookingService.removeBooking(widget.bookingId);
+    final booking = _bookingService.getBooking(widget.bookingId);
+    if (booking != null) {
+      _reviewService.addReview(
+        Review(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          bookingId: widget.bookingId,
+          itemId: booking.car.id,
+          itemName: booking.car.name,
+          itemType: booking.car.listingType,
+          rating: _rating,
+          comment: _controller.text,
+          createdAt: DateTime.now(),
+        ),
+      );
+      _bookingService.removeBooking(widget.bookingId);
+    }
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Thanks for your review!')),
