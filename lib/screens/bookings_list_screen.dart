@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/booking.dart';
 import '../services/booking_service.dart';
+import 'package:intl/intl.dart';
+import '../models/car.dart';
+import 'driving_session_screen.dart';
 
 class BookingsListScreen extends StatefulWidget {
   const BookingsListScreen({super.key});
@@ -11,6 +14,18 @@ class BookingsListScreen extends StatefulWidget {
 
 class _BookingsListScreenState extends State<BookingsListScreen> {
   final BookingService _bookingService = BookingService();
+  final _dateFormat = DateFormat('dd/MM/yyyy');
+
+  Future<void> _startSession(Booking booking) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DrivingSessionScreen(bookingId: booking.id),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +87,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
   }
 
   Widget _buildBookingCard(Booking booking) {
+    final isParking = booking.car.listingType == ListingType.parking;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -133,20 +149,36 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
                         ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.green[100],
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        booking.status.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green[800],
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: booking.isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                          onPressed: () {
+                            setState(() {
+                              _bookingService.toggleFavorite(booking.id);
+                            });
+                          },
+                          icon: Icon(
+                            booking.isFavorite ? Icons.favorite : Icons.favorite_border,
+                            color: booking.isFavorite ? Colors.redAccent : Colors.white,
+                          ),
                         ),
-                      ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.green[100],
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            booking.status.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green[800],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -158,7 +190,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
                     const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
                     const SizedBox(width: 8),
                     Text(
-                      '${booking.startDate.day}/${booking.startDate.month}/${booking.startDate.year} - ${booking.endDate.day}/${booking.endDate.month}/${booking.endDate.year}',
+                      '${_dateFormat.format(booking.startDate)} - ${_dateFormat.format(booking.endDate)}',
                       style: const TextStyle(
                         fontSize: 14,
                         color: Colors.grey,
@@ -240,6 +272,59 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
                     ),
                   ],
                 ),
+
+                const SizedBox(height: 12),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          setState(() {
+                            _bookingService.updateStatus(booking.id, isParking ? 'parked' : 'in-progress');
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(isParking ? 'Parking session started' : 'Driving started'),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                          _startSession(booking);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isParking ? Colors.deepPurple : Colors.blue,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        icon: Icon(isParking ? Icons.local_parking : Icons.play_arrow),
+                        label: Text(isParking ? 'Start Parking' : 'Start Driving'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          setState(() {
+                            _bookingService.updateStatus(booking.id, 'completed');
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Booking marked as completed'),
+                              backgroundColor: Colors.blue,
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white24),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        icon: const Icon(Icons.check_circle_outline),
+                        label: const Text('Complete'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -287,8 +372,8 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
 
             _buildDetailRow('Booking ID', booking.id),
             _buildDetailRow('Booking Date', '${booking.bookingDate.day}/${booking.bookingDate.month}/${booking.bookingDate.year}'),
-            _buildDetailRow('Start Date', '${booking.startDate.day}/${booking.startDate.month}/${booking.startDate.year}'),
-            _buildDetailRow('End Date', '${booking.endDate.day}/${booking.endDate.month}/${booking.endDate.year}'),
+            _buildDetailRow('Start Date', _dateFormat.format(booking.startDate)),
+            _buildDetailRow('End Date', _dateFormat.format(booking.endDate)),
             _buildDetailRow('Duration', '${booking.numberOfDays} days'),
             _buildDetailRow('Price per day', '${booking.car.pricePerDay.toStringAsFixed(2)} ${booking.car.currency}'),
             _buildDetailRow('Total Price', '${booking.totalPrice.toStringAsFixed(2)} ${booking.car.currency}', isTotal: true),
@@ -298,7 +383,19 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () {
+                  setState(() {
+                    _bookingService.updateStatus(booking.id, booking.car.listingType == ListingType.parking ? 'parked' : 'in-progress');
+                  });
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(booking.car.listingType == ListingType.parking ? 'Parking session started' : 'Driving started'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                  _startSession(booking);
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF5B9BD5),
                   foregroundColor: Colors.white,
@@ -307,7 +404,7 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text('Close'),
+                child: const Text('Start Now'),
               ),
             ),
 
@@ -379,4 +476,3 @@ class _BookingsListScreenState extends State<BookingsListScreen> {
     );
   }
 }
-

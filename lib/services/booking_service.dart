@@ -1,4 +1,4 @@
- import '../models/booking.dart';
+import '../models/booking.dart';
 
 class BookingService {
   static final BookingService _instance = BookingService._internal();
@@ -24,5 +24,17 @@ class BookingService {
       return null;
     }
   }
-}
 
+  void toggleFavorite(String id) {
+    final idx = _bookings.indexWhere((b) => b.id == id);
+    if (idx == -1) return;
+    final updated = _bookings[idx].copyWith(isFavorite: !_bookings[idx].isFavorite);
+    _bookings[idx] = updated;
+  }
+
+  void updateStatus(String id, String status) {
+    final idx = _bookings.indexWhere((b) => b.id == id);
+    if (idx == -1) return;
+    _bookings[idx] = _bookings[idx].copyWith(status: status);
+  }
+}
