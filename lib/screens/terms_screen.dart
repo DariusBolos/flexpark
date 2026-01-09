@@ -82,22 +82,6 @@ class TermsScreen extends StatelessWidget {
                 child: const Text('I Agree'),
               ),
             ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () {
-                  Navigator.pushReplacementNamed(context, '/map');
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white24),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: const Text('Continue'),
-              ),
-            ),
           ],
         ),
       ),
@@ -131,4 +115,3 @@ class _Section extends StatelessWidget {
     );
   }
 }
-
