@@ -10,6 +10,7 @@ import 'nearby_listings_screen.dart';
 import '../widgets/user_menu.dart';
 import 'bookings_list_screen.dart';
 import '../services/auth_service.dart';
+import '../services/location_service.dart';
 
 class CarRentalMapScreen extends StatefulWidget {
   const CarRentalMapScreen({super.key});
@@ -89,6 +90,17 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
   ];
 
   final List<Car> _userListings = [];
+  final LocationService _locationService = LocationService();
+
+  LatLng _userLocation = _initialPosition;
+  bool _hasUserLocation = false;
+  bool _isLocatingUser = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserLocation(animateToLocation: true);
+  }
 
   List<Car> _getAllListings() => [..._availableCars, ..._userListings];
 
@@ -121,6 +133,37 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
 
       return true;
     }).toList();
+  }
+
+  Future<void> _loadUserLocation({bool animateToLocation = false}) async {
+    if (_isLocatingUser) return;
+    setState(() => _isLocatingUser = true);
+    try {
+      final position = await _locationService.getCurrentLatLng();
+      if (!mounted) return;
+      setState(() {
+        _userLocation = position;
+        _hasUserLocation = true;
+        _isLocatingUser = false;
+      });
+      if (animateToLocation) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final currentZoom = _mapController.camera.zoom;
+          final targetZoom = currentZoom < 14 ? 14.0 : currentZoom;
+          _mapController.move(position, targetZoom);
+        });
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isLocatingUser = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to get location: $error')));
+    }
+  }
+
+  void _onLocateMePressed() {
+    _loadUserLocation(animateToLocation: true);
   }
 
   void _onMarkerTapped(Car car) {
@@ -424,11 +467,11 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                   maxZoom: 19,
                   subdomains: const ['a', 'b', 'c', 'd'],
                 ),
-              if (_mapSettings.showMyLocation)
+              if (_mapSettings.showMyLocation && _hasUserLocation)
                 MarkerLayer(
                   markers: [
                     Marker(
-                      point: _initialPosition,
+                      point: _userLocation,
                       width: 50,
                       height: 50,
                       child: Container(
@@ -448,10 +491,9 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                           ],
                         ),
                         child: const Center(
-                          child: Icon(
-                            Icons.my_location,
-                            color: Color(0xFF5B9BD5),
-                            size: 22,
+                          child: CircleAvatar(
+                            radius: 6,
+                            backgroundColor: Color(0xFF5B9BD5),
                           ),
                         ),
                       ),
@@ -543,6 +585,56 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                   ],
                 ),
               ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 120,
+            right: 20,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: _isLocatingUser ? null : _onLocateMePressed,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: _isLocatingUser ? 0.7 : 1,
+                    child: Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF5B9BD5).withOpacity(0.25),
+                            blurRadius: 14,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: _isLocatingUser
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Color(0xFF5B9BD5),
+                                  ),
+                                ),
+                              )
+                            : const Icon(
+                                Icons.my_location,
+                                color: Color(0xFF5B9BD5),
+                                size: 24,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 
