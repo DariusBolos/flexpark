@@ -9,7 +9,6 @@ import '../widgets/listing_form_sheet.dart';
 import 'nearby_listings_screen.dart';
 import '../widgets/user_menu.dart';
 import 'bookings_list_screen.dart';
-import 'welcome_screen.dart';
 import '../services/auth_service.dart';
 
 class CarRentalMapScreen extends StatefulWidget {
@@ -30,7 +29,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     Car(
       id: '1',
       name: 'Fortuner GR',
-      imageUrl: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=400',
       pricePerDay: 45.00,
       currency: 'RON',
       position: const LatLng(46.7702, 23.5886),
@@ -44,7 +44,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     Car(
       id: '2',
       name: 'BMW X5',
-      imageUrl: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400',
       pricePerDay: 65.00,
       currency: 'RON',
       position: const LatLng(46.7770, 23.6010),
@@ -58,7 +59,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     Car(
       id: '3',
       name: 'Mercedes GLC',
-      imageUrl: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400',
       pricePerDay: 55.00,
       currency: 'RON',
       position: const LatLng(46.7650, 23.6100),
@@ -72,7 +74,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
     Car(
       id: '4',
       name: 'Audi Q7',
-      imageUrl: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400',
+      imageUrl:
+          'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400',
       pricePerDay: 70.00,
       currency: 'RON',
       position: const LatLng(46.7780, 23.6400),
@@ -98,17 +101,21 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       if (car.isUserOwned) {
         return true;
       }
-      if (car.pricePerDay < _mapSettings.minPrice || car.pricePerDay > _mapSettings.maxPrice) {
+      if (car.pricePerDay < _mapSettings.minPrice ||
+          car.pricePerDay > _mapSettings.maxPrice) {
         return false;
       }
 
-      if (car.fuelType.toLowerCase() == 'diesel' && !_mapSettings.showDieselCars) {
+      if (car.fuelType.toLowerCase() == 'diesel' &&
+          !_mapSettings.showDieselCars) {
         return false;
       }
-      if (car.fuelType.toLowerCase() == 'petrol' && !_mapSettings.showPetrolCars) {
+      if (car.fuelType.toLowerCase() == 'petrol' &&
+          !_mapSettings.showPetrolCars) {
         return false;
       }
-      if (car.fuelType.toLowerCase() == 'electric' && !_mapSettings.showElectricCars) {
+      if (car.fuelType.toLowerCase() == 'electric' &&
+          !_mapSettings.showElectricCars) {
         return false;
       }
 
@@ -165,7 +172,9 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
       final gradientColors = car.isUserOwned
           ? const [Color(0xFF2ECC71), Color(0xFF27AE60)]
           : const [Color(0xFF5B9BD5), Color(0xFF4472C4)];
-      final iconData = car.listingType == ListingType.parking ? Icons.local_parking : Icons.directions_car;
+      final iconData = car.listingType == ListingType.parking
+          ? Icons.local_parking
+          : Icons.directions_car;
       return Marker(
         point: car.position,
         width: 42,
@@ -183,22 +192,18 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
               border: Border.all(color: Colors.white, width: 2.5),
               boxShadow: [
                 BoxShadow(
-                  color: gradientColors.first.withValues(alpha: 0.4),
+                  color: gradientColors.first.withOpacity(0.4),
                   blurRadius: 8,
                   spreadRadius: 1,
                 ),
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
+                  color: Colors.black.withOpacity(0.25),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
-            child: Icon(
-              iconData,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: Icon(iconData, color: Colors.white, size: 20),
           ),
         ),
       );
@@ -277,11 +282,18 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                   leading: const CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.white12,
-                    child: Icon(Icons.person_outline, color: Colors.white, size: 28),
+                    child: Icon(
+                      Icons.person_outline,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                   ),
                   title: Text(
                     user?.username ?? 'FlexPark User',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   subtitle: Text(user?.email ?? ''),
                 ),
@@ -289,19 +301,31 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: Colors.white.withOpacity(0.05),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Email', style: TextStyle(color: Colors.white70)),
+                      const Text(
+                        'Email',
+                        style: TextStyle(color: Colors.white70),
+                      ),
                       const SizedBox(height: 4),
-                      Text(user?.email ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(
+                        user?.email ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       const SizedBox(height: 12),
-                      const Text('Member since', style: TextStyle(color: Colors.white70)),
+                      const Text(
+                        'Member since',
+                        style: TextStyle(color: Colors.white70),
+                      ),
                       const SizedBox(height: 4),
-                      const Text('March 2024', style: TextStyle(fontWeight: FontWeight.w600)),
+                      const Text(
+                        'March 2024',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ],
                   ),
                 ),
@@ -314,7 +338,9 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                       foregroundColor: Colors.white,
                       side: const BorderSide(color: Colors.white24),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     child: const Text('Close'),
                   ),
@@ -340,9 +366,9 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
         onViewBookings: () {
           Navigator.of(sheetContext).pop();
           if (!mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const BookingsListScreen()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const BookingsListScreen()));
         },
         onOpenSettings: () {
           Navigator.of(sheetContext).pop();
@@ -352,7 +378,9 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
           Navigator.of(sheetContext).pop();
           await auth.logout();
           if (!mounted) return;
-          Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil('/login', (route) => false);
         },
       ),
     );
@@ -390,7 +418,8 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
               ),
               if (_mapSettings.mapStyle == MapStyleType.standard)
                 TileLayer(
-                  urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
+                  urlTemplate:
+                      'https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',
                   userAgentPackageName: 'com.example.flexpark',
                   maxZoom: 19,
                   subdomains: const ['a', 'b', 'c', 'd'],
@@ -404,7 +433,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                       height: 50,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF5B9BD5).withValues(alpha: 0.25),
+                          color: const Color(0xFF5B9BD5).withOpacity(0.25),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: const Color(0xFF5B9BD5),
@@ -412,7 +441,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF5B9BD5).withValues(alpha: 0.3),
+                              color: const Color(0xFF5B9BD5).withOpacity(0.3),
                               blurRadius: 12,
                               spreadRadius: 2,
                             ),
@@ -429,9 +458,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                     ),
                   ],
                 ),
-              MarkerLayer(
-                markers: _buildMarkers(),
-              ),
+              MarkerLayer(markers: _buildMarkers()),
             ],
           ),
 
@@ -451,7 +478,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
+                            color: Colors.black.withOpacity(0.1),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -471,7 +498,7 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
+                                color: Colors.black.withOpacity(0.1),
                                 blurRadius: 8,
                                 offset: const Offset(0, 2),
                               ),
@@ -480,11 +507,17 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                           child: Row(
                             children: [
                               IconButton(
-                                icon: const Icon(Icons.account_circle, color: Colors.black),
+                                icon: const Icon(
+                                  Icons.account_circle,
+                                  color: Colors.black,
+                                ),
                                 onPressed: _openUserMenu,
                               ),
                               IconButton(
-                                icon: const Icon(Icons.tune, color: Colors.black),
+                                icon: const Icon(
+                                  Icons.tune,
+                                  color: Colors.black,
+                                ),
                                 onPressed: () {
                                   _scaffoldKey.currentState?.openEndDrawer();
                                 },
@@ -525,8 +558,13 @@ class _CarRentalMapScreenState extends State<CarRentalMapScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.black,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                     elevation: 6,
                   ),
                   icon: const Icon(Icons.add_circle_outline),

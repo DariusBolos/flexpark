@@ -45,7 +45,9 @@ class UserMenu extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   'Quick actions',
-                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 _UserMenuTile(
@@ -103,7 +105,7 @@ class _UserMenuTile extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: Colors.white.withOpacity(0.05),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Icon(icon, color: iconColor ?? Colors.white),

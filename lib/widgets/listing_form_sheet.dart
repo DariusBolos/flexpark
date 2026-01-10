@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import '../models/car.dart';
 import 'listing_location_picker.dart';
+import '../utils/responsive.dart';
 
 class ListingFormSheet extends StatefulWidget {
   final LatLng initialPosition;
@@ -26,13 +27,17 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
   final TextEditingController _notesController = TextEditingController();
   final TextEditingController _dimensionsController = TextEditingController();
   final TextEditingController _fitNotesController = TextEditingController();
-  final TextEditingController _fuelCapacityController =
-      TextEditingController(text: _defaultFuelCapacity);
-  final TextEditingController _accelerationController =
-      TextEditingController(text: _defaultAcceleration);
-  final TextEditingController _coolSystemController =
-      TextEditingController(text: _defaultCoolSystem);
-  final TextEditingController _returnAddressController = TextEditingController();
+  final TextEditingController _fuelCapacityController = TextEditingController(
+    text: _defaultFuelCapacity,
+  );
+  final TextEditingController _accelerationController = TextEditingController(
+    text: _defaultAcceleration,
+  );
+  final TextEditingController _coolSystemController = TextEditingController(
+    text: _defaultCoolSystem,
+  );
+  final TextEditingController _returnAddressController =
+      TextEditingController();
 
   bool _isParkingSpot = false;
   bool _isUnderground = false;
@@ -85,8 +90,8 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
       imageUrl: _pickedImage != null
           ? _pickedImage!.path
           : _imageUrlController.text.isNotEmpty
-              ? _imageUrlController.text
-              : 'https://images.unsplash.com/photo-1489515217757-5fd1be406fef?w=400',
+          ? _imageUrlController.text
+          : 'https://images.unsplash.com/photo-1489515217757-5fd1be406fef?w=400',
       pricePerDay: price,
       currency: 'RON',
       position: _selectedPosition ?? widget.initialPosition,
@@ -106,7 +111,11 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
             )
           : null,
       notes: _notesController.text,
-      returnAddress: _isParkingSpot ? null : _returnAddressController.text.trim().isEmpty ? null : _returnAddressController.text.trim(),
+      returnAddress: _isParkingSpot
+          ? null
+          : _returnAddressController.text.trim().isEmpty
+          ? null
+          : _returnAddressController.text.trim(),
     );
 
     Navigator.of(context).pop(listing);
@@ -114,6 +123,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final rs = context.rs;
     return Container(
       decoration: const BoxDecoration(
         color: Color(0xFF151515),
@@ -126,10 +136,10 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
         top: false,
         child: Padding(
           padding: EdgeInsets.only(
-            left: 24,
-            right: 24,
-            top: 16,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+            left: rs.spacing(24),
+            right: rs.spacing(24),
+            top: rs.vSpacing(16),
+            bottom: MediaQuery.of(context).viewInsets.bottom + rs.vSpacing(24),
           ),
           child: SingleChildScrollView(
             child: Form(
@@ -140,11 +150,11 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'List for Rent',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 20,
+                          fontSize: rs.font(20),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -154,7 +164,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: rs.spacing(12)),
                   Row(
                     children: [
                       Expanded(
@@ -168,7 +178,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: rs.spacing(12)),
                       Expanded(
                         child: ChoiceChip(
                           label: const Text('Parking Spot'),
@@ -182,91 +192,127 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: rs.spacing(16)),
                   _buildTextField(
                     controller: _nameController,
                     label: _isParkingSpot ? 'Spot nickname' : 'Car model',
-                    validator: (value) => value == null || value.isEmpty ? 'This field is required' : null,
+                    rs: rs,
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'This field is required'
+                        : null,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: rs.spacing(12)),
                   _buildTextField(
                     controller: _priceController,
                     label: 'Price per day (RON)',
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    rs: rs,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) return 'Enter a price';
-                      if (double.tryParse(value) == null) return 'Enter a valid number';
+                      if (value == null || value.isEmpty)
+                        return 'Enter a price';
+                      if (double.tryParse(value) == null)
+                        return 'Enter a valid number';
                       return null;
                     },
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    ],
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: rs.spacing(12)),
                   _buildTextField(
                     controller: _imageUrlController,
                     label: 'Image URL (optional)',
+                    rs: rs,
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: rs.spacing(12)),
                   _buildTextField(
                     controller: _notesController,
                     label: 'Notes (optional)',
+                    rs: rs,
                     maxLines: 2,
                   ),
-                  const SizedBox(height: 12),
-                  _buildLocationPicker(),
-                  const SizedBox(height: 12),
+                  SizedBox(height: rs.spacing(12)),
+                  _buildLocationPicker(rs),
+                  SizedBox(height: rs.spacing(12)),
                   if (!_isParkingSpot) ...[
-                    _buildDropdownField(),
-                    const SizedBox(height: 12),
+                    _buildDropdownField(rs),
+                    SizedBox(height: rs.spacing(12)),
                     _buildTextField(
                       controller: _fuelCapacityController,
                       label: 'Fuel capacity',
-                      validator: (value) => value == null || value.isEmpty ? 'Enter fuel capacity' : null,
+                      rs: rs,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Enter fuel capacity'
+                          : null,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: rs.spacing(12)),
                     _buildTextField(
                       controller: _accelerationController,
                       label: 'Acceleration',
-                      validator: (value) => value == null || value.isEmpty ? 'Enter acceleration' : null,
+                      rs: rs,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Enter acceleration'
+                          : null,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: rs.spacing(12)),
                     _buildTextField(
                       controller: _coolSystemController,
                       label: 'Cooling system',
-                      validator: (value) => value == null || value.isEmpty ? 'Enter cooling system' : null,
+                      rs: rs,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Enter cooling system'
+                          : null,
                     ),
                   ] else ...[
                     _buildTextField(
                       controller: _dimensionsController,
                       label: 'Supported car dimensions',
-                      validator: (value) => value == null || value.isEmpty ? 'Provide dimensions' : null,
+                      rs: rs,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Provide dimensions'
+                          : null,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: rs.spacing(12)),
                     _buildTextField(
                       controller: _fitNotesController,
                       label: 'Fits (vehicle types, max height, etc.)',
-                      validator: (value) => value == null || value.isEmpty ? 'Provide fit details' : null,
+                      rs: rs,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Provide fit details'
+                          : null,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: rs.spacing(12)),
                     SwitchListTile(
                       value: _isUnderground,
-                      onChanged: (value) => setState(() => _isUnderground = value),
-                      title: const Text('Underground spot', style: TextStyle(color: Colors.white70)),
+                      onChanged: (value) =>
+                          setState(() => _isUnderground = value),
+                      title: const Text(
+                        'Underground spot',
+                        style: TextStyle(color: Colors.white70),
+                      ),
                       contentPadding: EdgeInsets.zero,
                     ),
                     SwitchListTile(
                       value: _hasWeatherProtection,
-                      onChanged: (value) => setState(() => _hasWeatherProtection = value),
-                      title: const Text('Weather protected (covered)', style: TextStyle(color: Colors.white70)),
+                      onChanged: (value) =>
+                          setState(() => _hasWeatherProtection = value),
+                      title: const Text(
+                        'Weather protected (covered)',
+                        style: TextStyle(color: Colors.white70),
+                      ),
                       contentPadding: EdgeInsets.zero,
                     ),
                   ],
-                  const SizedBox(height: 12),
+                  SizedBox(height: rs.spacing(12)),
                   if (!_isParkingSpot)
                     _buildTextField(
                       controller: _returnAddressController,
                       label: 'Return address (e.g., "123 Main St, Cluj")',
+                      rs: rs,
                     ),
-                  if (!_isParkingSpot) const SizedBox(height: 12),
+                  if (!_isParkingSpot) SizedBox(height: rs.spacing(12)),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -274,9 +320,11 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: EdgeInsets.symmetric(
+                          vertical: rs.vSpacing(16),
+                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(rs.radius(12)),
                         ),
                       ),
                       child: const Text(
@@ -285,20 +333,29 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: rs.spacing(12)),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: _pickImage,
-                      icon: const Icon(Icons.photo_library, color: Colors.white70),
+                      icon: const Icon(
+                        Icons.photo_library,
+                        color: Colors.white70,
+                      ),
                       label: Text(
-                        _pickedImage != null ? 'Change selected photo' : 'Choose photo from device',
+                        _pickedImage != null
+                            ? 'Change selected photo'
+                            : 'Choose photo from device',
                         style: const TextStyle(color: Colors.white70),
                       ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Colors.white24),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: EdgeInsets.symmetric(
+                          vertical: rs.vSpacing(16),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(rs.radius(12)),
+                        ),
                       ),
                     ),
                   ),
@@ -314,6 +371,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
   Widget _buildTextField({
     required TextEditingController controller,
     required String label,
+    required ResponsiveScale rs,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
     int maxLines = 1,
@@ -332,29 +390,29 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
         labelText: label,
         labelStyle: const TextStyle(color: Colors.white70),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(rs.radius(12)),
           borderSide: const BorderSide(color: Colors.white24),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(rs.radius(12)),
           borderSide: const BorderSide(color: Colors.white),
         ),
       ),
     );
   }
 
-  Widget _buildDropdownField() {
+  Widget _buildDropdownField(ResponsiveScale rs) {
     const fuelOptions = ['Petrol', 'Diesel', 'Gas', 'Electric'];
     return InputDecorator(
       decoration: InputDecoration(
         labelText: 'Fuel type',
         labelStyle: const TextStyle(color: Colors.white70),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(rs.radius(12)),
           borderSide: const BorderSide(color: Colors.white24),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(rs.radius(12)),
           borderSide: const BorderSide(color: Colors.white),
         ),
       ),
@@ -364,12 +422,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
           dropdownColor: const Color(0xFF2A2A2A),
           iconEnabledColor: Colors.white,
           items: fuelOptions
-              .map(
-                (fuel) => DropdownMenuItem(
-                  value: fuel,
-                  child: Text(fuel),
-                ),
-              )
+              .map((fuel) => DropdownMenuItem(value: fuel, child: Text(fuel)))
               .toList(),
           onChanged: (value) {
             if (value == null) return;
@@ -396,7 +449,7 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
     }
   }
 
-  Widget _buildLocationPicker() {
+  Widget _buildLocationPicker(ResponsiveScale rs) {
     final coords = _selectedPosition;
     final labelText = coords != null
         ? '${coords.latitude.toStringAsFixed(4)}, ${coords.longitude.toStringAsFixed(4)}'
@@ -408,22 +461,25 @@ class _ListingFormSheetState extends State<ListingFormSheet> {
           labelText: 'Listing location',
           labelStyle: const TextStyle(color: Colors.white70),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(rs.radius(12)),
             borderSide: const BorderSide(color: Colors.white24),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(rs.radius(12)),
             borderSide: const BorderSide(color: Colors.white),
           ),
         ),
         child: Row(
           children: [
             const Icon(Icons.location_on, color: Colors.white70),
-            const SizedBox(width: 12),
+            SizedBox(width: rs.spacing(12)),
             Expanded(
               child: Text(
                 labelText,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const Icon(Icons.map, color: Colors.white54),

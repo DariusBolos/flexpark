@@ -1,425 +1,433 @@
 import 'package:flutter/material.dart';
 import '../models/car.dart';
+import '../utils/responsive.dart';
 import '../screens/booking_confirmation_screen.dart';
-import '../services/review_service.dart';
 
-class CarDetailModal extends StatelessWidget {
+class CarDetailModal extends StatefulWidget {
   final Car car;
   final VoidCallback? onDelete;
 
   const CarDetailModal({super.key, required this.car, this.onDelete});
 
   @override
-  Widget build(BuildContext context) {
-    final reviewService = ReviewService();
-    final reviews = reviewService.getReviewsForItem(car.id);
-    final avg = reviews.isEmpty ? 0 : reviews.map((r) => r.rating).reduce((a, b) => a + b) / reviews.length;
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 12),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
+  State<CarDetailModal> createState() => _CarDetailModalState();
+}
 
-          // Close button
-          Align(
-            alignment: Alignment.topRight,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-          ),
-
-          // Content
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Car name and distance
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          car.name,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.navigation,
-                              color: Colors.white70,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${car.distance.toStringAsFixed(2)}km',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    if (car.isUserOwned)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2ECC71).withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: const [
-                            Icon(Icons.shield, color: Color(0xFF2ECC71), size: 16),
-                            SizedBox(width: 6),
-                            Text(
-                              'My Listing',
-                              style: TextStyle(color: Color(0xFF2ECC71), fontWeight: FontWeight.bold),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Car info row
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.navigation,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${car.distance.toStringAsFixed(2)}km',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 24),
-                    const Icon(
-                      Icons.local_gas_station,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      car.fuelCapacity,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // Reviews section
-                if (reviews.isNotEmpty) ...[
-                  Row(
-                    children: [
-                      const Icon(Icons.reviews, color: Colors.amber),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${avg.toStringAsFixed(1)} · ${reviews.length} review${reviews.length == 1 ? '' : 's'}',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  ...reviews.take(3).map((r) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: List.generate(
-                                5,
-                                (i) => Icon(
-                                  i < r.rating ? Icons.star : Icons.star_border,
-                                  color: Colors.amber,
-                                  size: 18,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              r.comment.isEmpty ? 'No comment provided' : r.comment,
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${r.createdAt.year}-${r.createdAt.month.toString().padLeft(2, '0')}-${r.createdAt.day.toString().padLeft(2, '0')}',
-                              style: const TextStyle(color: Colors.white38, fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      )),
-                ] else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Reviews', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-                      SizedBox(height: 8),
-                      Text('No reviews yet', style: TextStyle(color: Colors.white70)),
-                    ],
-                  ),
-
-                const SizedBox(height: 24),
-
-                // Features section
-                const Text(
-                  'Features',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Features grid
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildFeatureItem(
-                      icon: Icons.local_gas_station,
-                      title: car.fuelType,
-                      subtitle: 'Comfort fuel injection',
-                    ),
-                    _buildFeatureItem(
-                      icon: Icons.speed,
-                      title: 'Acceleration',
-                      subtitle: car.acceleration,
-                    ),
-                    _buildFeatureItem(
-                      icon: Icons.ac_unit,
-                      title: 'Cool',
-                      subtitle: car.coolSystem,
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                // Parking details
-                if (car.listingType == ListingType.parking && car.parkingSpotDetails != null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 24),
-                      const Text(
-                        'Parking Details',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildDetailRow('Dimensions', car.parkingSpotDetails!.dimensions),
-                      _buildDetailRow('Underground', car.parkingSpotDetails!.isUnderground ? 'Yes' : 'No'),
-                      _buildDetailRow(
-                        'Weather Protection',
-                        car.parkingSpotDetails!.hasWeatherProtection ? 'Covered' : 'Open',
-                      ),
-                      _buildDetailRow('Fits', car.parkingSpotDetails!.vehicleFitNotes),
-                      if (car.notes != null && car.notes!.isNotEmpty)
-                        _buildDetailRow('Notes', car.notes!),
-                    ],
-                  ),
-
-                const SizedBox(height: 24),
-
-                // Price and Book/Delete button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${car.pricePerDay.toStringAsFixed(2)} ',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              TextSpan(
-                                text: '${car.currency}/day',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.normal,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (!car.isUserOwned)
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => BookingConfirmationScreen(car: car),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 40,
-                            vertical: 16,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'Book Now',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      )
-                    else if (onDelete != null)
-                      ElevatedButton.icon(
-                        onPressed: onDelete,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        icon: const Icon(Icons.delete_outline),
-                        label: const Text(
-                          'Delete Listing',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+class _CarDetailModalState extends State<CarDetailModal> {
+  void _startBooking() {
+    Navigator.of(context).pop();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BookingConfirmationScreen(car: widget.car),
       ),
     );
   }
 
-  Widget _buildFeatureItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 32,
+  Future<void> _confirmDelete() async {
+    if (widget.onDelete == null) return;
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Remove listing?'),
+          content: const Text(
+            'This listing will disappear from the map for everyone. '
+            'You can add it again later from the listing form.',
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+    if (shouldDelete == true) {
+      widget.onDelete?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final car = widget.car;
+    final rs = context.rs;
+    final isParking = car.listingType == ListingType.parking;
+
+    return SafeArea(
+      top: false,
+      child: FractionallySizedBox(
+        heightFactor: 0.92,
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFF111111),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  rs.spacing(24),
+                  rs.vSpacing(16),
+                  rs.spacing(24),
+                  MediaQuery.of(context).viewInsets.bottom + rs.vSpacing(24),
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: rs.spacing(44),
+                          height: rs.spacing(4),
+                          decoration: BoxDecoration(
+                            color: Colors.white10,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: rs.vSpacing(20)),
+                      _buildHeroImage(rs),
+                      SizedBox(height: rs.vSpacing(20)),
+                      _buildHeader(car, rs, isParking),
+                      SizedBox(height: rs.vSpacing(20)),
+                      _buildStats(car, rs),
+                      if (isParking) ...[
+                        SizedBox(height: rs.vSpacing(24)),
+                        _buildParkingSection(car, rs),
+                      ],
+                      if (car.returnAddress != null &&
+                          car.returnAddress!.isNotEmpty) ...[
+                        SizedBox(height: rs.vSpacing(24)),
+                        _SectionLabel(title: 'Return address'),
+                        SizedBox(height: rs.spacing(8)),
+                        Text(
+                          car.returnAddress!,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                      if (car.notes != null && car.notes!.isNotEmpty) ...[
+                        SizedBox(height: rs.vSpacing(24)),
+                        _SectionLabel(title: 'Notes from owner'),
+                        SizedBox(height: rs.spacing(8)),
+                        Text(
+                          car.notes!,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                      SizedBox(height: rs.vSpacing(32)),
+                      _buildActions(isParking),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeroImage(ResponsiveScale rs) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(rs.radius(18)),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Image.network(
+          widget.car.imageUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Container(
+              color: Colors.white12,
+              child: const Center(
+                child: Icon(
+                  Icons.directions_car,
+                  size: 64,
+                  color: Colors.white30,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(Car car, ResponsiveScale rs, bool isParking) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                car.name,
+                style: TextStyle(
+                  fontSize: rs.font(26),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: rs.spacing(12),
+                vertical: rs.spacing(8),
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1F4ED8),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                '${car.pricePerDay.toStringAsFixed(0)} ${car.currency}/day',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: rs.spacing(8)),
+        Row(
+          children: [
+            Icon(
+              isParking ? Icons.local_parking : Icons.directions_car,
+              size: rs.spacing(20),
+              color: isParking ? Colors.deepPurpleAccent : Colors.blueAccent,
+            ),
+            SizedBox(width: rs.spacing(8)),
+            Text(
+              isParking ? 'Parking Spot' : 'Vehicle Rental',
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const Spacer(),
+            Icon(
+              Icons.location_on,
+              size: rs.spacing(18),
+              color: Colors.white54,
+            ),
+            SizedBox(width: rs.spacing(4)),
+            Text(
+              '${car.distance.toStringAsFixed(1)} km away',
+              style: const TextStyle(color: Colors.white54),
+            ),
+          ],
+        ),
+        if (car.isUserOwned)
+          Padding(
+            padding: EdgeInsets.only(top: rs.spacing(12)),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: rs.spacing(10),
+                vertical: rs.spacing(6),
+              ),
+              decoration: BoxDecoration(
+                color: Colors.green.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: const Text(
+                'Your listing',
+                style: TextStyle(
+                  color: Colors.greenAccent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildStats(Car car, ResponsiveScale rs) {
+    final specs = <_SpecData>[
+      _SpecData(Icons.local_gas_station, 'Fuel', car.fuelType),
+      _SpecData(Icons.invert_colors, 'Capacity', car.fuelCapacity),
+      _SpecData(Icons.speed, '0-100 km/h', car.acceleration),
+      _SpecData(Icons.ac_unit, 'Climate', car.coolSystem),
+    ].where((spec) => spec.value.trim().isNotEmpty).toList();
+
+    return Wrap(
+      spacing: rs.spacing(12),
+      runSpacing: rs.spacing(12),
+      children: specs
+          .map(
+            (spec) => _SpecTile(
+              icon: spec.icon,
+              label: spec.label,
+              value: spec.value,
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget _buildParkingSection(Car car, ResponsiveScale rs) {
+    final details = car.parkingSpotDetails;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionLabel(title: 'Parking details'),
+        SizedBox(height: rs.spacing(12)),
+        if (details != null)
+          Column(
+            children: [
+              _ParkingDetailRow(label: 'Dimensions', value: details.dimensions),
+              _ParkingDetailRow(
+                label: 'Underground',
+                value: details.isUnderground ? 'Yes' : 'No',
+              ),
+              _ParkingDetailRow(
+                label: 'Weather protection',
+                value: details.hasWeatherProtection ? 'Covered' : 'Open',
+              ),
+              _ParkingDetailRow(
+                label: 'Vehicle fit',
+                value: details.vehicleFitNotes,
+              ),
+            ],
+          )
+        else
+          const Text(
+            'Owner did not provide extra parking details.',
+            style: TextStyle(color: Colors.white54),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildActions(bool isParking) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ElevatedButton.icon(
+          onPressed: _startBooking,
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            backgroundColor: isParking
+                ? Colors.deepPurple
+                : const Color(0xFF1F4ED8),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          icon: Icon(isParking ? Icons.local_parking : Icons.event_available),
+          label: Text(isParking ? 'Reserve Spot' : 'Book Vehicle'),
+        ),
+        if (widget.onDelete != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: OutlinedButton.icon(
+              onPressed: _confirmDelete,
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                foregroundColor: Colors.redAccent,
+                side: const BorderSide(color: Colors.redAccent),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Remove listing'),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String title;
+
+  const _SectionLabel({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+    );
+  }
+}
+
+class _SpecTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _SpecTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 150,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B1B1B),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: Colors.white70, size: 20),
           const SizedBox(height: 8),
           Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-            textAlign: TextAlign.center,
+            label,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 4),
           Text(
-            subtitle,
+            value,
             style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildDetailRow(String title, String value) {
+class _ParkingDetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _ParkingDetailRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            '$title: ',
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(label, style: const TextStyle(color: Colors.white54)),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-              ),
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _SpecData {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _SpecData(this.icon, this.label, this.value);
 }

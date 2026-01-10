@@ -3,6 +3,7 @@ import '../models/car.dart';
 import '../models/booking.dart';
 import '../services/booking_service.dart';
 import 'booking_success_screen.dart';
+import '../utils/responsive.dart';
 
 class BookingConfirmationScreen extends StatefulWidget {
   final Car car;
@@ -10,7 +11,8 @@ class BookingConfirmationScreen extends StatefulWidget {
   const BookingConfirmationScreen({super.key, required this.car});
 
   @override
-  State<BookingConfirmationScreen> createState() => _BookingConfirmationScreenState();
+  State<BookingConfirmationScreen> createState() =>
+      _BookingConfirmationScreenState();
 }
 
 class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
@@ -22,7 +24,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   double get _totalPrice => widget.car.pricePerDay * _numberOfDays;
 
   Future<void> _selectStartDate() async {
-    final DateTime? picked = await showDatePicker(
+    final picked = await showDatePicker(
       context: context,
       initialDate: _startDate,
       firstDate: DateTime.now(),
@@ -39,16 +41,14 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   }
 
   Future<void> _selectEndDate() async {
-    final DateTime? picked = await showDatePicker(
+    final picked = await showDatePicker(
       context: context,
       initialDate: _endDate,
       firstDate: _startDate,
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (picked != null && picked != _endDate) {
-      setState(() {
-        _endDate = picked;
-      });
+      setState(() => _endDate = picked);
     }
   }
 
@@ -62,18 +62,15 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
       numberOfDays: _numberOfDays,
       totalPrice: _totalPrice,
     );
-
     _bookingService.addBooking(booking);
-
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => const BookingSuccessScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const BookingSuccessScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final rs = context.rs;
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
       appBar: AppBar(
@@ -93,36 +90,33 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 250,
+              height: rs.vSpacing(250),
               width: double.infinity,
-              margin: const EdgeInsets.all(16),
+              margin: EdgeInsets.all(rs.spacing(16)),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(rs.radius(16)),
                 color: const Color(0xFF1E1E1E),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(rs.radius(16)),
                 child: Image.network(
                   widget.car.imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[300],
-                      child: const Center(
-                        child: Icon(
-                          Icons.directions_car,
-                          size: 80,
-                          color: Colors.grey,
-                        ),
+                  errorBuilder: (_, __, ___) => Container(
+                    color: Colors.grey[300],
+                    child: const Center(
+                      child: Icon(
+                        Icons.directions_car,
+                        size: 80,
+                        color: Colors.grey,
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ),
-
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: rs.spacing(16)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -134,22 +128,25 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: rs.spacing(8)),
                   Row(
                     children: [
-                      const Icon(Icons.location_on, size: 18, color: Colors.grey),
+                      const Icon(
+                        Icons.location_on,
+                        size: 18,
+                        color: Colors.grey,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${widget.car.distance.toStringAsFixed(2)} km away',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           color: Colors.grey,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-
+                  SizedBox(height: rs.vSpacing(24)),
                   const Text(
                     'Rental Period',
                     style: TextStyle(
@@ -158,18 +155,21 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 16),
-
+                  SizedBox(height: rs.vSpacing(16)),
                   Row(
                     children: [
                       Expanded(
                         child: GestureDetector(
                           onTap: _selectStartDate,
                           child: Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: EdgeInsets.all(rs.spacing(16)),
                             decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xFF2E2E2E)),
-                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFF2E2E2E),
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                rs.radius(12),
+                              ),
                               color: const Color(0xFF1E1E1E),
                             ),
                             child: Column(
@@ -182,10 +182,14 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                                     color: Colors.grey[400],
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: rs.spacing(8)),
                                 Row(
                                   children: [
-                                    const Icon(Icons.calendar_today, size: 16, color: Colors.white70),
+                                    const Icon(
+                                      Icons.calendar_today,
+                                      size: 16,
+                                      color: Colors.white70,
+                                    ),
                                     const SizedBox(width: 8),
                                     Text(
                                       '${_startDate.day}/${_startDate.month}/${_startDate.year}',
@@ -202,15 +206,19 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: rs.spacing(16)),
                       Expanded(
                         child: GestureDetector(
                           onTap: _selectEndDate,
                           child: Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: EdgeInsets.all(rs.spacing(16)),
                             decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xFF2E2E2E)),
-                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFF2E2E2E),
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                rs.radius(12),
+                              ),
                               color: const Color(0xFF1E1E1E),
                             ),
                             child: Column(
@@ -223,10 +231,14 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                                     color: Colors.grey[400],
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: rs.spacing(8)),
                                 Row(
                                   children: [
-                                    const Icon(Icons.calendar_today, size: 16, color: Colors.white70),
+                                    const Icon(
+                                      Icons.calendar_today,
+                                      size: 16,
+                                      color: Colors.white70,
+                                    ),
                                     const SizedBox(width: 8),
                                     Text(
                                       '${_endDate.day}/${_endDate.month}/${_endDate.year}',
@@ -245,9 +257,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 24),
-
+                  SizedBox(height: rs.vSpacing(24)),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -298,6 +308,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
+                                color: Colors.white,
                               ),
                             ),
                             Text(
@@ -313,9 +324,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
                   const Text(
                     'Vehicle Details',
                     style: TextStyle(
@@ -324,30 +333,47 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 16),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildDetailItem(
-                        Icons.local_gas_station,
-                        widget.car.fuelType,
-                        widget.car.fuelCapacity,
-                      ),
-                      _buildDetailItem(
-                        Icons.speed,
-                        'Acceleration',
-                        widget.car.acceleration,
-                      ),
-                      _buildDetailItem(
-                        Icons.ac_unit,
-                        'Climate',
-                        widget.car.coolSystem,
-                      ),
-                    ],
+                  SizedBox(height: rs.vSpacing(16)),
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      final isNarrow = box.maxWidth < 380;
+                      final columns = isNarrow ? 2 : 3;
+                      final spacing = rs.spacing(12);
+                      final itemWidth =
+                          (box.maxWidth - spacing * (columns - 1)) / columns;
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: rs.vSpacing(12),
+                        children: [
+                          _buildDetailItem(
+                            Icons.local_gas_station,
+                            'Fuel',
+                            widget.car.fuelType,
+                            itemWidth,
+                          ),
+                          _buildDetailItem(
+                            Icons.invert_colors,
+                            'Capacity',
+                            widget.car.fuelCapacity,
+                            itemWidth,
+                          ),
+                          _buildDetailItem(
+                            Icons.speed,
+                            'Acceleration',
+                            widget.car.acceleration,
+                            itemWidth,
+                          ),
+                          _buildDetailItem(
+                            Icons.ac_unit,
+                            'Climate',
+                            widget.car.coolSystem,
+                            itemWidth,
+                          ),
+                        ],
+                      );
+                    },
                   ),
-
-                  const SizedBox(height: 32),
+                  SizedBox(height: rs.vSpacing(32)),
                 ],
               ),
             ),
@@ -355,12 +381,12 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         ),
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(rs.spacing(16)),
         decoration: BoxDecoration(
           color: const Color(0xFF1E1E1E),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
+              color: Colors.black.withOpacity(0.3),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),
@@ -372,17 +398,14 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF5B9BD5),
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 18),
+              padding: EdgeInsets.symmetric(vertical: rs.vSpacing(18)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(rs.radius(12)),
               ),
             ),
             child: const Text(
               'Confirm Booking',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -390,29 +413,32 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     );
   }
 
-  Widget _buildDetailItem(IconData icon, String title, String value) {
-    return Column(
-      children: [
-        Icon(icon, size: 32, color: Colors.white),
-        const SizedBox(height: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
+  Widget _buildDetailItem(
+    IconData icon,
+    String title,
+    String value,
+    double width,
+  ) {
+    return SizedBox(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 32, color: Colors.white),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 11,
-            color: Colors.grey,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(value, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        ],
+      ),
     );
   }
 }

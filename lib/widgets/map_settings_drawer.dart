@@ -35,9 +35,7 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                 padding: const EdgeInsets.all(24),
                 decoration: const BoxDecoration(
                   color: Color(0xFF1E1E1E),
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFF2E2E2E)),
-                  ),
+                  border: Border(bottom: BorderSide(color: Color(0xFF2E2E2E))),
                 ),
                 child: Row(
                   children: [
@@ -96,7 +94,9 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                         widget.onSettingsChanged(_settings);
                       },
                       title: const Text('Rotate Gestures'),
-                      subtitle: const Text('Allow map rotation with two fingers'),
+                      subtitle: const Text(
+                        'Allow map rotation with two fingers',
+                      ),
                       secondary: const Icon(Icons.rotate_90_degrees_ccw),
                     ),
 
@@ -265,7 +265,10 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                             ],
                           ),
                           RangeSlider(
-                            values: RangeValues(_settings.minPrice, _settings.maxPrice),
+                            values: RangeValues(
+                              _settings.minPrice,
+                              _settings.maxPrice,
+                            ),
                             min: 0,
                             max: 200,
                             divisions: 40,
@@ -318,7 +321,7 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
                   color: const Color(0xFF1E1E1E),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: Colors.black.withOpacity(0.3),
                       blurRadius: 10,
                       offset: const Offset(0, -5),
                     ),
@@ -363,11 +366,7 @@ class _MapSettingsDrawerState extends State<MapSettingsDrawer> {
   }
 }
 
-enum MapStyleType {
-  standard,
-  satellite,
-  terrain,
-}
+enum MapStyleType { standard, satellite, terrain }
 
 class MapSettings {
   bool showMyLocation;
